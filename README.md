@@ -40,7 +40,7 @@ Kaggle [Store Item Demand Forecasting Challenge](https://www.kaggle.com/c/demand
 ## Approach
 
 1. **Explore** (`01_eda.ipynb`): total sales grew about 35% from 2013 to 2017, with a strong yearly cycle (peak around July, low in January) and a strong weekday pattern (Sunday sells about 50% more than Monday).
-2. **Baselines** (`02_baselines.ipynb`): three simple rules a store manager could apply by hand. Setting the score to beat before building a model.
+2. **Baselines** (`02_baselines.ipynb`): three simple rules a store manager could apply by hand, to set the score a model has to beat.
 3. **Model** (`03_model.ipynb`): one gradient boosting model (scikit-learn `HistGradientBoostingRegressor`) trained across all 500 series, with an absolute-error loss to match the metrics.
 
 **Avoiding leakage.** The forecast is made once, on 1 October 2017, for the next 91 days. So every feature is built from data at least 91 days old at the target date: calendar features, sales one and two years earlier, a 7-day average around the same date last year, the recent 28-day level, and year-on-year growth. Short lags such as "sales 7 days ago" were deliberately left out, because a real planner forecasting 13 weeks ahead would not have them. The notebook includes a hand check of two features and an assertion that no test row can see test-period data.
@@ -62,11 +62,12 @@ data/raw/               put train.csv here (not tracked)
 ## How to run
 
 ```bash
-git clone https://github.com/[your-username]/demand-forecasting.git
+git clone https://github.com/kdhrmwn/demand-forecasting.git
 cd demand-forecasting
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+mkdir -p data/raw
 # download train.csv from Kaggle into data/raw/, then run notebooks 01, 02, 03 in order
 jupyter notebook
 ```
@@ -75,7 +76,7 @@ jupyter notebook
 
 - **My first feature plan would have leaked.** I originally planned short lag features such as sales 7 and 28 days ago. For a forecast made 13 weeks in advance, those use data from inside the test period, which would have produced scores that look good and mean nothing. I rebuilt every feature to be at least 91 days old and added a check that fails if any feature breaks the rule.
 - **A single noisy day is a weak feature.** Last year's sales on the same day (`lag_364`) turned out much less useful than a 7-day average around that date. Smoothing helped more than adding more data.
-- **The total looks better than the parts.** Forecast and actual total sales almost overlap on the chart, but the error for a single store-item on a single day is still about 11%. Errors cancel out when added up, so I report the per-series metric.
+- **The total looks better than the parts.** Forecast and actual total sales almost overlap on the chart, but per store-item per day the error is still about 11% (WAPE). Errors cancel out when added up, so I report the per-series metric.
 - **A tooling detail:** LightGBM would not load on my Mac without a system library, so I used scikit-learn's gradient boosting, which is the same type of model, and picked the number of trees myself because its built-in early stopping uses a random split that is wrong for time series.
 
 ## Limitations
@@ -91,6 +92,7 @@ jupyter notebook
 - Evaluate on several quarters (rolling origin).
 - Add prediction intervals.
 - Compare against Prophet or SARIMA.
+- Test more trees and other settings, using the validation period only.
 - Move the feature code into `src/` with a script that reproduces the results.
 
 ---

@@ -123,6 +123,3 @@ jupyter notebook       # or run notebooks 01 to 05 in order
 - Add direct models for shorter horizons, so the first weeks of the quarter can use fresher data.
 - Compare against a classical model such as Prophet or SARIMA.
 - Try the same approach on real retail data with holidays and promotions.
-
----
-*Keisha Dharmawan · [LinkedIn](https://www.linkedin.com/in/keisha-dharmawan-232a9042a)*

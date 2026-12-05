@@ -94,6 +94,3 @@ jupyter notebook
 - Compare against Prophet or SARIMA.
 - Test more trees and other settings, using the validation period only.
 - Move the feature code into `src/` with a script that reproduces the results.
-
----
-*Keisha Dharmawan · [LinkedIn](https://www.linkedin.com/in/keisha-dharmawan-232a9042a)*

@@ -7,7 +7,7 @@
 ## Key findings
 
 1. **The model cuts forecast error by 29% against the best simple rule.** On a held-out final quarter (Oct to Dec 2017), WAPE fell from 15.30% ("same day last year") to **10.87%**. The typical miss per store-item per day fell from 8.34 to 5.93 units.
-2. **It removes a systematic under-forecast.** The best baseline under-forecast by 4.15% (about 100,000 units over the quarter, a stock-out risk). The model's bias is -0.48% (about 12,000 units).
+2. **It removes a systematic under-forecast.** The best baseline under-forecast by 4.15% (about 100,000 units over the quarter, a stock-out risk). The model's bias is -0.50% (about 12,400 units).
 3. **The improvement is broad.** The model beats the baseline in every month, all 10 stores and all 50 items.
 4. **Smoothing last year's pattern mattered most.** The most useful feature was a 7-day average around the same date last year, far ahead of a single day last year. Averaging removes day-to-day noise.
 5. **December is the hardest month.** Sales drop suddenly at the start of December. Simple rules that copy recent weeks miss it completely. The model follows it, though December still has the highest error (12.1%).
@@ -21,7 +21,7 @@ Test period: 2017-10-02 to 2017-12-31 (91 days, 500 store-item series, 45,500 ro
 | Repeat last week | 11.76 | 21.56 | +12.17 |
 | 4-week average by weekday | 10.78 | 19.76 | +13.33 |
 | Same day last year | 8.34 | 15.30 | -4.15 |
-| **Gradient boosting** | **5.93** | **10.87** | **-0.48** |
+| **Gradient boosting** | **5.93** | **10.87** | **-0.50** |
 
 WAPE by month (lower is better):
 
@@ -43,7 +43,7 @@ Kaggle [Store Item Demand Forecasting Challenge](https://www.kaggle.com/c/demand
 2. **Baselines** (`02_baselines.ipynb`): three simple rules a store manager could apply by hand, to set the score a model has to beat.
 3. **Model** (`03_model.ipynb`): one gradient boosting model (scikit-learn `HistGradientBoostingRegressor`) trained across all 500 series, with an absolute-error loss to match the metrics.
 
-**Avoiding leakage.** The forecast is made once, on 1 October 2017, for the next 91 days. So every feature is built from data at least 91 days old at the target date: calendar features, sales one and two years earlier, a 7-day average around the same date last year, the recent 28-day level, and year-on-year growth. Short lags such as "sales 7 days ago" were deliberately left out, because a real planner forecasting 13 weeks ahead would not have them. The notebook includes a hand check of two features and an assertion that no test row can see test-period data.
+**Avoiding leakage.** The forecast is made once, on 1 October 2017, for the next 91 days. So every feature is built from data at least 91 days old at the target date: calendar features, sales one and two years earlier, a 7-day average around the same date last year, the recent 28-day level, and year-on-year growth. Short lags such as "sales 7 days ago" were deliberately left out, because a real planner forecasting 13 weeks ahead would not have them. The notebook includes a hand check of two features, and a leak test that hides all test-period sales, rebuilds the features and confirms the test rows are unchanged.
 
 **Honest evaluation.** The split is by time, never random. The number of trees was chosen on a separate validation period (July to September 2017), and the test period was scored once at the end.
 
